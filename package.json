@@ -1,0 +1,1 @@
+{"dependencies":{"@anomaorg/anoma-app-sdk":"2.0.1"},"description":"Private payment links, payroll batches and selective-disclosure receipts for AnomaPay on BNB Chain","engines":{"node":">=20"},"name":"veillink","private":true,"scripts":{"demo":"node src/demo.js","serve":"python3 -m http.server 4173 --directory public","test":"node --test"},"type":"module","version":"0.2.0"}
