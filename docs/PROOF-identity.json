@@ -1,0 +1,11 @@
+{
+  "project": "VeilLink",
+  "hackathon": "BNB Privacy Hackathon, AnomaPay track",
+  "sdk": "@anomaorg/anoma-app-sdk@2.0.1",
+  "createdAt": "2026-12-17T17:50:20.324Z",
+  "payAddress": "3d488mVrRYGUuxuoTaUhGVNRgyp8rXfQ3pk8dZsJZXnuXjQfLZ8RdrG6sj92hvaFrcwyEfv9dvF8y9FziPaMk64FSwXRknzo8iaqUaerXgnghM5oiSm5qzV8DMwRdkD27CmpiuvrqaJu1XesWkcX9xnyxV4zpS33dwDuPyqsVW9Yn1BxbyQLtiyH",
+  "payAddressValid": true,
+  "indexerRegistered": false,
+  "indexerConfig": null,
+  "note": "Identity proof only. No funds moved. A shielded transfer needs a funded ERC-20 wallet (Sepolia is the only testnet chain in allSupportedChains; BSC entry is mainnet) plus backend/indexer access."
+}
