@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeilLink — private payment links on BNB Chain</title>
+<meta name="description" content="Private invoice links, payroll batches and selective-disclosure receipts for AnomaPay on BNB Chain. Get paid without publishing your salary.">
+<meta property="og:title" content="VeilLink — get paid on BNB Chain without publishing your salary">
+<meta property="og:description" content="Private invoice links, a privacy audit that scores your leaks, payroll batches, and auditor disclosure. Built for the BNB Privacy Hackathon AnomaPay track.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23f0b90b'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' font-family='sans-serif' font-weight='bold'%3EV%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0f1a;--card:#141b2d;--ink:#eef2ff;--mut:#9aa7c7;--acc:#f0b90b;--ok:#2ee6a8;--bad:#ff6b7a}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#23315e,var(--bg));color:var(--ink)}
+main{max-width:980px;margin:auto;padding:40px 20px 70px}h1{font-size:clamp(34px,6vw,58px);margin:.1em 0}h1 span{color:var(--acc)}
+.sub{color:var(--mut);max-width:640px;font-size:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-top:28px}
+.card{background:var(--card);border:1px solid #26325a;border-radius:18px;padding:22px}label{display:block;color:var(--mut);font-size:13px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #33437a;background:#0d1426;color:var(--ink)}
+button{margin-top:16px;background:var(--acc);color:#111;border:0;padding:12px 18px;border-radius:999px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-left:8px}
+.out{margin-top:14px;background:#0d1426;border:1px dashed #33437a;border-radius:12px;padding:13px;word-break:break-all;font-size:14px;min-height:48px;white-space:pre-wrap}
+.score{font-size:52px;font-weight:800}.ok{color:var(--ok)}.bad{color:var(--bad)}li{color:var(--mut)}footer{color:var(--mut);margin-top:34px;font-size:14px}
+#recipient{display:none;border-color:var(--ok)}a{color:var(--acc)}
+</style></head><body><main>
+<p style="color:var(--acc);font-weight:700">BNB PRIVACY HACKATHON · ANOMAPAY TRACK</p>
+<h1>Get paid on BNB Chain<br>without publishing <span>your salary.</span></h1>
+<p class="sub">VeilLink turns an AnomaPay pay address into a private invoice link for freelancers, creators and payroll. The memo stays hidden, the amount is shielded, and you can still prove the payment to an auditor when you choose.</p>
+
+<section class="card" id="recipient"><h2>Private payment request</h2><div class="out" id="recipientOut"></div>
+<p style="color:var(--mut)">This link was opened from a VeilLink invoice. The memo is hashed, not shown. In the live build, paying settles as a shielded AnomaPay transfer, so the public chain never shows who paid whom or how much.</p></section>
+
+<div class="grid">
+<section class="card"><h2>1 · Create a private invoice</h2>
+<label>Your AnomaPay pay address (demo address prefilled, checksum validated)</label><input id="payAddress" autocomplete="off" spellcheck="false">
+<label>Amount (USDT)</label><input id="amount" type="number" value="2400" min="0" step="any">
+<label>Memo (hidden in the link, revealed only in your receipt)</label><input id="memo" value="March design retainer">
+<button id="makeLink">Create private link</button><button class="ghost" id="copyLink">Copy link</button>
+<div class="out" id="linkOut">Your link will appear here. Demo addresses have the real 135-byte AnomaPay shape and checksum but cannot receive funds. The live build uses your real AnomaPay keyring.</div></section>
+
+<section class="card"><h2>2 · Privacy audit</h2>
+<label>How are you paying?</label><select id="method"><option value="shielded">Shielded via AnomaPay</option><option value="public">Plain public ERC-20 transfer</option></select>
+<label><input type="checkbox" id="reuse" style="width:auto"> I reuse one address for everyone</label>
+<label><input type="checkbox" id="pubmemo" style="width:auto"> My memo is public</label>
+<label><input type="checkbox" id="round" style="width:auto"> Distinctive round amount, paid right after invoicing</label>
+<label><input type="checkbox" id="samewallet" style="width:auto"> Funded from my doxxed wallet, paid out immediately</label>
+<label><input type="checkbox" id="social" style="width:auto"> I post payment links on social media</label>
+<button id="auditBtn">Score my privacy</button>
+<div class="out"><span class="score" id="score">–</span> <b id="grade"></b><ul id="leaks"></ul></div></section>
+
+<section class="card"><h2>What the public sees</h2>
+<p><b class="bad">Public transfer:</b></p><ul><li>Sender and recipient wallets</li><li>Exact amount and token</li><li>Exact time, forever</li><li>Full history of both wallets</li></ul>
+<p><b class="ok">Shielded with VeilLink:</b></p><ul><li>A shielded-pool transaction happened</li><li>Approximate time</li><li>Not who paid whom, not how much</li></ul>
+<p style="color:var(--mut)">Selective disclosure: reveal memo + salt to one auditor and they can verify it against the public commitment. Nobody else learns anything. Try it in card 4.</p></section>
+
+<section class="card"><h2>3 · Private payroll batch</h2>
+<p style="color:var(--mut)">CSV with header name,payAddress,amount,token,memo. Each person gets their own private link, so no employee can see another's salary. Bad rows are reported, never dropped.</p>
+<textarea id="csv" rows="5">Loading demo payroll…</textarea>
+<button id="payrollBtn">Generate payroll links</button><div class="out" id="payOut">Links will appear here.</div></section>
+
+<section class="card"><h2>4 · Auditor disclosure</h2>
+<p style="color:var(--mut)">Create an invoice in card 1, then verify its receipt here. Change the memo and verification fails. This is privacy with accountability.</p>
+<label>Memo you are revealing</label><input id="discMemo" value="March design retainer">
+<label>Receipt salt (from card 1)</label><input id="discSalt" autocomplete="off" spellcheck="false">
+<button id="verifyBtn">Verify against commitment</button>
+<div class="out" id="discOut">Create an invoice first, then verify.</div></section>
+</div>
+<footer>Built for the BNB Privacy Hackathon, AnomaPay track. Demo build: no real funds move here, and demo pay addresses cannot receive funds. Private keys never enter a payment link. Code: <a href="https://github.com/gagbe88/veil-link">github.com/gagbe88/veil-link</a></footer>
+</main>
+<script type="module">
+import { makeDemoPayAddress, createInvoice, parseInvoiceLink, verifyDisclosure, privacyAudit, payrollBatch } from './core.js';
+const $ = (id) => document.getElementById(id);
+let lastInvoice = null;
+
+$('payAddress').value = await makeDemoPayAddress('collins-freelancer');
+const [ada, bola] = [await makeDemoPayAddress('ada'), await makeDemoPayAddress('bola')];
+$('csv').value = `name,payAddress,amount,token,memo\nAda,${ada},1800,USDT,Salary\nBola,${bola},2100,USDT,Salary\nBad,not-an-address,500,USDT,Salary`;
+
+// Recipient view: opening an invoice link shows the request, memo hidden.
+if (location.hash.length > 1) {
+  try {
+    const p = parseInvoiceLink(location.href);
+    $('recipient').style.display = 'block';
+    $('recipientOut').textContent = `Amount: ${p.amount} ${p.token} on ${p.chain}\nMemo: hidden (hash ${p.memoHash.slice(0, 16)}…)\nCommitment: ${p.commitment.slice(0, 16)}…\nPay address checksum: valid`;
+  } catch (e) {
+    $('recipient').style.display = 'block';
+    $('recipientOut').textContent = 'This invoice link is invalid: ' + e.message;
+  }
+}
+
+$('makeLink').onclick = async () => {
+  try {
+    lastInvoice = await createInvoice({ payAddress: $('payAddress').value.trim(), amount: $('amount').value, memo: $('memo').value, baseUrl: location.origin + location.pathname });
+    $('linkOut').textContent = lastInvoice.link + `\n\nMemo hidden in link: ${parseInvoiceLink(lastInvoice.link).memo === null}\nReceipt salt (keep private, share only with an auditor): ${lastInvoice.salt}`;
+    $('discSalt').value = lastInvoice.salt; $('discMemo').value = $('memo').value;
+  } catch (e) { $('linkOut').textContent = 'Could not create link: ' + e.message; }
+};
+$('copyLink').onclick = async () => {
+  if (!lastInvoice) { $('linkOut').textContent = 'Create a link first.'; return; }
+  await navigator.clipboard.writeText(lastInvoice.link);
+  $('linkOut').textContent = 'Copied. Send it privately, not on social media.\n\n' + lastInvoice.link;
+};
+
+function audit() {
+  const r = privacyAudit({ method: $('method').value, reuseAddress: $('reuse').checked, publicMemo: $('pubmemo').checked, roundAmount: $('round').checked, sameWalletFunding: $('samewallet').checked, postedOnSocial: $('social').checked });
+  $('score').textContent = r.score; $('score').className = 'score ' + (r.score >= 60 ? 'ok' : 'bad');
+  $('grade').textContent = r.grade;
+  $('leaks').replaceChildren(...(r.leaks.length ? r.leaks : ['Clean habits. This is how private payment should feel.']).map((x) => { const li = document.createElement('li'); li.textContent = x; return li; }));
+}
+$('auditBtn').onclick = audit;
+for (const id of ['method', 'reuse', 'pubmemo', 'round', 'samewallet', 'social']) $(id).onchange = audit;
+audit();
+
+$('payrollBtn').onclick = async () => {
+  try {
+    const b = await payrollBatch($('csv').value);
+    const lines = b.rows.map((r) => `${r.name}: ${r.amount} USDT · ${r.link.slice(0, 72)}…`);
+    if (b.errors.length) lines.push('Rejected rows: ' + b.errors.map((e) => `row ${e.row} (${e.error})`).join('; '));
+    lines.push(`Total ${b.total} USDT across ${b.count} private links`);
+    $('payOut').textContent = lines.join('\n');
+  } catch (e) { $('payOut').textContent = 'Payroll failed: ' + e.message; }
+};
+
+$('verifyBtn').onclick = async () => {
+  if (!lastInvoice) { $('discOut').textContent = 'Create an invoice in card 1 first.'; return; }
+  const ok = await verifyDisclosure({ payload: lastInvoice.payload, revealed: { memo: $('discMemo').value }, salt: $('discSalt').value.trim() });
+  $('discOut').textContent = ok ? 'Verified. This memo and salt match the public commitment. The auditor is satisfied and nobody else learned anything.' : 'Rejected. This memo or salt does not match the commitment.';
+};
+</script></body></html>
